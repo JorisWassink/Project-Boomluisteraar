@@ -1,39 +1,77 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using DataChunk = DialogueDataBase.DialogueChunk;
+using ChunkEntry = DialogueDataBase.ChunkEntry;
 
 public class DialogueManager : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI characterNameText;
-    [SerializeField] private TextMeshProUGUI treeNameText;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private RawImage characterImage;
     [SerializeField] private UIManager uiManager;
     
-    private string currentCharacterId;
-    private List<string> currentDialogueList;
-    private int currentDialogueIndex;
+    private DialogueEventManager _eventManager;
+    private string _currentCharacterId;
+    private DataChunk _currentDialogueChunk;
+    private int _currentDialogueIndex;
     
-    public void DisplayDialogue(Scene scene, string treeId, DialogueType dialogueType)
+    public void SetNewDialogueChunk(Scene scene, string treeId, DialogueType dialogueType)
     {
-        if (currentCharacterId != treeId || currentCharacterId == null)
-            UpdateCharacter(treeId);
-        
-        currentDialogueList = SelectDialogueChunk(scene, treeId, dialogueType);
+        Debug.Log($"Setting new dialogue chunk; scene: {scene}, treeId: {treeId}, dialogueType: {dialogueType}");
+        DataChunk dialogueChunk = SelectDialogueChunk(scene, treeId, dialogueType);
+        DisplayDialogueChunk(dialogueChunk);
+    }
+
+    public void SetNewDialogueChunk(DialogueEvent dialogueEvent)
+    {
+        Debug.Log("Setting event dialogue");
+        DataChunk dialogueChunk = StaticVariables.GetDialogueChunk(dialogueEvent);
+        DisplayDialogueChunk(dialogueChunk);
+    }
+    
+    public void SetDialogueEventManager(DialogueEventManager eventManager)
+    {
+        _eventManager = eventManager;
+    }
+
+    private void DisplayDialogueChunk(DataChunk dataChunk)
+    {
+        if (dataChunk == null || dataChunk.chunkEntries.Count == 0)
+        {
+            Debug.LogWarning("DisplayDialogueChunk was called with an empty data chunk");
+            dataChunk = DataChunk.Empty;
+        }
+
+        if (string.IsNullOrEmpty(dataChunk.characterID))
+            Debug.LogWarning("Dialogue chunk does not contain a character ID");
+        else
+            CheckCharacter(dataChunk.characterID);
+
+        _currentDialogueChunk = dataChunk;
+        _currentDialogueIndex = 0;
         UpdateDialogue();
     }
     
-    private List<string> SelectDialogueChunk(Scene scene, string treeId, DialogueType dialogueType)
+
+    private DataChunk SelectDialogueChunk(Scene scene, string treeId, DialogueType dialogueType)
     {
-        List<string> dialogueChunk = StaticVariables.GetDialogueChunk(scene, dialogueType, treeId);
+        DataChunk dialogueChunk = StaticVariables.GetDialogueChunk(scene, dialogueType, treeId);
         return dialogueChunk;
+    }
+
+    private void CheckCharacter(string id)
+    {
+        if (_currentCharacterId != id || _currentCharacterId == null)
+            UpdateCharacter(id);
     }
 
     public void OnDialogueTapped()
     {
-        if (currentDialogueIndex + 1 >= currentDialogueList.Count)
+        if (_currentDialogueIndex + 1 >= _currentDialogueChunk.chunkEntries.Count)
             CloseDialogue();
         else
             NextDialogue();
@@ -42,33 +80,57 @@ public class DialogueManager : MonoBehaviour
     private void CloseDialogue()
     {
         dialogueText.text = "";
-        currentDialogueIndex = 0;
+        _currentDialogueIndex = 0;
         uiManager.SetDefaultUI();
     }
 
     private void NextDialogue()
     {
-        currentDialogueIndex++;
+        _currentDialogueIndex++;
         UpdateDialogue();
     }
 
     private void UpdateCharacter(string id)
     {
-        currentCharacterId = id;
-        
+        _currentCharacterId = id;
         characterNameText.text = StaticVariables.GetCharacterName(id);
-        characterImage.texture = StaticVariables.GetCharacterSprite(id);
-        treeNameText.text = StaticVariables.GetTreeName(id);
+        
     }
+
+    private void UpdateImage(string id, CharacterEmotion emotion)
+    {
+        Debug.Log($"Setting emotion {emotion}");
+        Texture2D texture = StaticVariables.GetCharacterSprite(id, emotion);
+        float ratio = (float)texture.width / (float)texture.height;
+        
+        if (characterImage.gameObject.TryGetComponent(out AspectRatioFitter aspectRatioFitter))
+            aspectRatioFitter.aspectRatio = ratio;
+        
+        characterImage.texture = texture;
+    }
+    
 
     private void UpdateDialogue()
     {
-        dialogueText.text = currentDialogueList[currentDialogueIndex];
+        ChunkEntry chunkEntry = _currentDialogueChunk.chunkEntries[_currentDialogueIndex];
+        bool isEvent = chunkEntry.isEvent;
+
+        if (isEvent)
+        {
+            _eventManager.FireEvent(chunkEntry.command);
+            OnDialogueTapped();
+        }
+        else
+        {
+            UpdateImage(_currentCharacterId, chunkEntry.emotion);
+            dialogueText.text = chunkEntry.dialogueText;
+        }
     }
 }
 
 public enum DialogueType
 {
     Random,
-    WelcomeDialogue
+    EventDialogue
+    
 }
