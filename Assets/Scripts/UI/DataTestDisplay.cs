@@ -21,11 +21,17 @@ public class DataTestDisplay : MonoBehaviour
     
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private TextMeshProUGUI label;
+    [SerializeField] private TextMeshProUGUI dataLabel;
+    [SerializeField] private TextMeshProUGUI attemptsLabel;
+    [SerializeField] private TextMeshProUGUI amountLabel;
     [SerializeField] private Scrollbar scrollbar;
     [SerializeField] private Button leftButton;
     [SerializeField] private Button rightButton;
     [SerializeField] private Button leftTitleButton;
     [SerializeField] private Button rightTitleButton;
+    [SerializeField] private Button goButton;
+    [SerializeField] private Button oldGoButton;
+    [SerializeField] private Slider progressBar;
     
     private List<DataPoint> _dataList;
     private int _currentDataPointIndex;
@@ -44,9 +50,42 @@ public class DataTestDisplay : MonoBehaviour
         leftTitleButton.onClick.AddListener(() => ChangeSensor(_currentSensorIndex - 1));
         rightTitleButton.onClick.AddListener(() => ChangeSensor(_currentSensorIndex + 1));
         
+        goButton.onClick.AddListener(() => TestData());
+        oldGoButton.onClick.AddListener(() => OldTestData());
         OnScrollValueChanged(1);
     }
 
+    private static bool TryParseLabel(string s, out int value)
+    {
+        var clean = s.Replace("\u200B", "").Trim();
+        return int.TryParse(clean, out value);
+    }
+
+    private void TestData()
+    {
+        progressBar.value = 0;
+        if (!TryParseLabel(amountLabel.text, out var dataAmount) ||
+            !TryParseLabel(attemptsLabel.text, out var attempts))
+        {
+            dataLabel.text = "Enter valid numbers";
+            return;
+        }
+
+        DataManager.Instance.DataTest(dataAmount, attempts);
+        progressBar.value = 1;
+    }
+    
+    private void OldTestData()
+    {
+        if (!TryParseLabel(attemptsLabel.text, out var attempts))
+        {
+            dataLabel.text = "Enter valid numbers";
+            return;
+        }
+
+        DataManager.Instance.OldDataTest(attempts);
+    }
+    
     private void OnScrollValueChanged(float value)
     {
         int maxIndex = _dataList.Count - 1;

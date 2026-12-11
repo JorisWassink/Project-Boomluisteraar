@@ -156,10 +156,46 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
+        chunkEntries:
+        - isEvent: 0
+          dialogueText: "...A terrible day for rain, isn\u2019t it?"
+          command: 0
+          emotion: 2
+        - isEvent: 0
+          dialogueText: "It\u2019s like a warm embrace for the sad and macabre."
+          command: 0
+          emotion: 0
+        - isEvent: 0
+          dialogueText: You could let all your sorrows out, without worrying if anyone
+            notices.
+          command: 0
+          emotion: 1
+        - isEvent: 0
+          dialogueText: Cause in the rain, streaks of tears are invisible.
+          command: 0
+          emotion: 0
+        - isEvent: 0
+          dialogueText: .....
+          command: 0
+          emotion: 0
+        - isEvent: 0
+          dialogueText: "I don\u2019t know, I thought it was clever. Don\u2019t look
+            at me like that."
+          command: 0
+          emotion: 2
+        - isEvent: 0
+          dialogueText: "I don\u2019t even have tears to shed anyway\u2026"
+          command: 0
+          emotion: 2
+        characterID: 
+      sunnyComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries:
@@ -210,10 +246,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []
@@ -235,10 +277,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []
@@ -260,10 +308,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []
@@ -285,10 +339,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []
@@ -310,10 +370,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []
@@ -335,10 +401,16 @@ MonoBehaviour:
         chunkEntries: []
         characterID: 
     gamePlayDialogues:
-      coldComment:
+      rainComment:
         chunkEntries: []
         characterID: 
-      hotComment:
+      sunnyComment:
+        chunkEntries: []
+        characterID: 
+      windComment:
+        chunkEntries: []
+        characterID: 
+      dryComment:
         chunkEntries: []
         characterID: 
     randomWorldMapDialogueListEntries: []

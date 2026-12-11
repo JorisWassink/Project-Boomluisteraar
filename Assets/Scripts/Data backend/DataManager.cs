@@ -1,5 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
 using UnityEngine;
+using UnityEngine.UI;
+using Debug = UnityEngine.Debug;
 
 public class DataManager : MonoBehaviour
 {
@@ -7,7 +15,7 @@ public class DataManager : MonoBehaviour
     
     private DataGetter _dataGetter;
     private Dictionary<string, List<DataPoint>> _dataDict = new Dictionary<string, List<DataPoint>>();
-    
+
 
     
     private void Awake()
@@ -57,6 +65,105 @@ public class DataManager : MonoBehaviour
         }
     }
 
+    public void DataTest(int dataAmount, int attempts)
+    {
+        List<List<(int, double)>> dataPoints = new();
+        
+        string key = _dataDict.Keys.First();
+        var sw = new Stopwatch();
+
+        for (int i = 0; i < attempts; i++)
+        {
+            List<(int, double)> times = new();
+            for (int k = 0; k < dataAmount; k++)
+            {
+                int maxPoints = (dataAmount - k) * 50;
+
+                sw.Restart();
+                var data = _dataGetter.GetData(key, maxPoints);
+                sw.Stop();
+
+                times.Add((data.Count, sw.Elapsed.TotalMilliseconds));
+            }
+            dataPoints.Add(times);
+        }
+
+        SaveTestResults(dataPoints, "FireBaseTest");
+    }
+    
+    public void OldDataTest(int attempts)
+    {
+        List<List<(int, double)>> dataPoints = new();
+        
+        string key = _dataDict.Keys.First();
+        var sw = new Stopwatch();
+
+        for (int i = 0; i < attempts; i++)
+        {
+            List<(int, double)> times = new();
+            
+
+            sw.Restart();
+            var data = _dataGetter.GetDataOld(key);
+            sw.Stop();
+
+            times.Add((data.Count, sw.Elapsed.TotalMilliseconds));
+            
+            dataPoints.Add(times);
+        }
+
+        SaveTestResults(dataPoints, "DirectAPITest");
+    }
+    
+    private string SaveTestResults(List<List<(int, double)>> data, string fileName)
+    {
+        string path = Path.Combine(Application.persistentDataPath, $"{fileName}.csv");
+        var csv = new StringBuilder();
+        int maxRows = data.Max(d => d.Count);
+
+        var deviceLines = new List<string>
+        {
+            $"Device name,{Csv(SystemInfo.deviceName)}",
+            $"Model,{Csv(SystemInfo.deviceModel)}",
+            $"Platform,{Application.platform}",
+            $"os,{Csv(SystemInfo.operatingSystem)}",
+            $"Device type,{SystemInfo.deviceType}",
+            ",",
+            $"CPU Name,{Csv(SystemInfo.processorType)}",
+            $"CPU Cores,{SystemInfo.processorCount}",
+            $"MHz,{SystemInfo.processorFrequency}",
+            $"CPU RAM,{SystemInfo.systemMemorySize}",
+            ",",
+            $"GPU Name,{Csv(SystemInfo.graphicsDeviceName)}",
+            $"vRam,{SystemInfo.graphicsMemorySize}"
+        };
+
+        string gap = ",,"; // empty columns between device info and data
+        int totalRows = Math.Max(maxRows, deviceLines.Count);
+
+        for (int row = 0; row < totalRows; row++)
+        {
+            string left = row < deviceLines.Count ? deviceLines[row] : ",";
+
+            var cells = data.Select(d => row < d.Count
+                ? string.Format(CultureInfo.InvariantCulture, "{0},{1}", d[row].Item1, d[row].Item2)
+                : ",");
+
+            csv.AppendLine(left + gap + string.Join(",,", cells));
+        }
+
+        File.WriteAllText(path, csv.ToString());
+        return $"Saved at {path}";
+    }
+
+    static string Csv(string s)
+    {
+        s ??= "";
+        if (s.Contains(",") || s.Contains("\"") || s.Contains("\n"))
+            s = "\"" + s.Replace("\"", "\"\"") + "\"";
+        return s;
+    }
+    
     private DataPoint TryGetTreeDataPoint(string sensorId, int index, StaticVariables.DataType dataType)
     {
         if (_dataDict.ContainsKey(sensorId))
@@ -67,7 +174,7 @@ public class DataManager : MonoBehaviour
                 return dataPointList[index];
             }
         }
-        List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index, dataType);
+        List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index);
         TrySaveDataPoints(sensorId, dataPoints);
         return dataPoints[index];
     }
@@ -86,7 +193,7 @@ public class DataManager : MonoBehaviour
                 return dataPointList;
             }
         }
-        List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index, dataType);
+        List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index);
         TrySaveDataPoints(sensorId, dataPoints);
         return dataPoints;
     }

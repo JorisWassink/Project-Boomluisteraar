@@ -48,8 +48,11 @@ public class DialogueDataBase : ScriptableObject
     [Serializable]
     public class GamePlayDialogues
     {
-        public DialogueChunk coldComment;
-        public DialogueChunk hotComment;
+        public DialogueChunk rainComment;
+        public DialogueChunk sunnyComment;
+        public DialogueChunk windComment;
+        public DialogueChunk dryComment;
+        
     }
 
     [Serializable]

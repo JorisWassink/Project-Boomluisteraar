@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
+    public AnimationClip transitionClip;
+    
+    
     [HideInInspector] public TreeSelectionManager treeSelectionManager;
 
     [HideInInspector] public GameplayManager gameplayManager;
@@ -59,6 +62,7 @@ public class GameManager : MonoBehaviour
         
         if (scene == Scene.WorldMap) managers = worldMapManagers;
         else if (scene == Scene.TreeView) managers = treeViewManagers;
+        
         
         LoadScene(scene, managers);
     }

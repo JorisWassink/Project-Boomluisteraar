@@ -22,19 +22,7 @@ MonoBehaviour:
   - treeName: Quercus robur
     dutchName: Oak
     treeId: 91261120
-    collectibles:
-    - name: Eikenblad
-      sprite: {fileID: 2800000, guid: 52934f3c6b6ce85468e3fcc57e9648e3, type: 3}
-      spriteSilhouette: {fileID: 2800000, guid: 6c9de211a1b3d5046830159eff0a69c2, type: 3}
-      description: Een blad van de zomereik
-      observations: Gekregen... weet ik veel eigenlijk
-      id: 74a3d889-9b45-4fc1-934b-c73cb3987115
-    - name: Eikel
-      sprite: {fileID: 2800000, guid: 77eab2760878b3d45910533fe619407b, type: 3}
-      spriteSilhouette: {fileID: 2800000, guid: 29600ae064c4ae14a8f77c594901c95e, type: 3}
-      description: De noot van de eikenboom
-      observations: Gekregen... weet ik veel eigenlijk
-      id: 86420d83-e96e-4294-821d-814beb1bf1ad
+    collectibles: []
   - treeName: Fagus sylvatica
     dutchName: European Beech
     treeId: 9B261002
@@ -48,23 +36,11 @@ MonoBehaviour:
   - treeName: Broussonetia papyrifera
     dutchName: Paper Mulberry
     treeId: 91261115
-    collectibles:
-    - name: moerbei bloem
-      sprite: {fileID: 2800000, guid: e61e7791678bc9f40a2d669cfb4f3caf, type: 3}
-      spriteSilhouette: {fileID: 0}
-      description: 
-      observations: 
-      id: 87d59cc1-0260-4940-bc38-421c8af5bf63
+    collectibles: []
   - treeName: Fagus sylvatica 'Atropurpunicea'
     dutchName: Purple Beech
     treeId: 91261114
-    collectibles:
-    - name: Rode berk blad
-      sprite: {fileID: 2800000, guid: e4e15730f4c57ba4aa137d38c2c54439, type: 3}
-      spriteSilhouette: {fileID: 0}
-      description: 
-      observations: 
-      id: 3bd6da2f-e539-4110-aa2e-d53cb0f16347
+    collectibles: []
   - treeName: Carpinus betulus
     dutchName: European Hornbeam
     treeId: 9B261009

@@ -25,18 +25,17 @@ public class DataGetter : MonoBehaviour
     private readonly string latestUrl = $"https://boomluisteraareu-default-rtdb.europe-west1.firebasedatabase.app/feed/latest";
 
     //Public Functions
-    public List<DataPoint> GetData(string id, int maxPoints, StaticVariables.DataType dataType)
+    public List<DataPoint> GetData(string id, int maxPoints)
     {
-        DateTime startTime = DateTime.Now;
-        
         List<DataPoint> points = new();
         
         //first get the keys
         string countUrl = $"{latestUrl}/count/{id}.json";
         int dataAmount = GetDataAmount(countUrl);
         
-        int newest = dataAmount + 1;
-        int oldest = Math.Max(0, dataAmount - maxPoints);
+        
+        int newest = dataAmount - 1;
+        int oldest = Math.Max(0, dataAmount - maxPoints - 1);
         
         string url = $"{latestUrl}/data/{id}.json" +
                      $"?orderBy=%22%24key%22&startAt=%22{oldest}%22&endAt=%22{newest}%22";
@@ -50,9 +49,25 @@ public class DataGetter : MonoBehaviour
             Debug.Log(e.Message);
         }
 
-        DateTime endTime = DateTime.Now;
-        Debug.Log($"Data collection complete.\n" +
-                  $"Total time: {(endTime - startTime).TotalMilliseconds} ms");
+        return new List<DataPoint>(points);
+    }
+    
+    public List<DataPoint> GetDataOld(string id)
+    {
+        List<DataPoint> points = new();
+
+        string url = $"http://nature4cloud.org:5002/nbiot_ap/TTCyber/${id}/ttcloud.txt";
+        
+        try
+        {
+            string json = HttpClient.GetStringAsync(url).Result;
+            points = ParseData(json);
+        }
+        catch (Exception e)
+        {
+            Debug.Log(e.Message);
+        }
+
         return new List<DataPoint>(points);
     }
     
