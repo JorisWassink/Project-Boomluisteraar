@@ -70,14 +70,18 @@ public class DataManager : MonoBehaviour
         List<List<(int, double)>> dataPoints = new();
         
         string key = _dataDict.Keys.First();
+        string countUrl = $"https://boomluisteraareu-default-rtdb.europe-west1.firebasedatabase.app/feed/latest/count/{key}.json";
+        int storedDataAmount = _dataGetter.GetDataAmount(countUrl);
+        
+        int steps = storedDataAmount / attempts;
         var sw = new Stopwatch();
 
         for (int i = 0; i < attempts; i++)
         {
             List<(int, double)> times = new();
-            for (int k = 0; k < dataAmount; k++)
+            for (int k = 0; k <= dataAmount; k++)
             {
-                int maxPoints = (dataAmount - k) * 50;
+                int maxPoints = (dataAmount - k) * steps + 1;
 
                 sw.Restart();
                 var data = _dataGetter.GetData(key, maxPoints);
@@ -88,38 +92,121 @@ public class DataManager : MonoBehaviour
             dataPoints.Add(times);
         }
 
-        SaveTestResults(dataPoints, "FireBaseTest");
+        SaveTestResults(dataPoints, false);
     }
     
-    public void OldDataTest(int attempts)
+    public void DataTest2(int dataAmount, int attempts)
     {
         List<List<(int, double)>> dataPoints = new();
         
         string key = _dataDict.Keys.First();
+        string countUrl = $"https://boomluisteraareu-default-rtdb.europe-west1.firebasedatabase.app/feed/latest/count/{key}.json";
+        int storedDataAmount = _dataGetter.GetDataAmount(countUrl);
+        
+        int steps = storedDataAmount / attempts;
+        var sw = new Stopwatch();
+
+        for (int i = 0; i < attempts; i++)
+        {
+            List<(int, double)> times = new();
+            for (int k = dataAmount; k >= 0; k--)
+            {
+                int maxPoints = Math.Max(1, k * 500);
+
+                sw.Restart();
+                var data = _dataGetter.GetDataString(key, maxPoints);
+                sw.Stop();
+
+                times.Add((maxPoints, sw.Elapsed.TotalMilliseconds));
+            }
+            dataPoints.Add(times);
+        }
+
+        SaveTestResults(dataPoints, false);
+    }
+    
+    public void OldDataTest(int dataAmount, int attempts)
+    {
+        List<List<(int, double)>> dataPoints = new();
+        
+        string key = _dataDict.Keys.First();
+        string countUrl = $"https://boomluisteraareu-default-rtdb.europe-west1.firebasedatabase.app/feed/latest/count/{key}.json";
+        int storedDataAmount = _dataGetter.GetDataAmount(countUrl);
+        
+        int steps = storedDataAmount / attempts;
+
         var sw = new Stopwatch();
 
         for (int i = 0; i < attempts; i++)
         {
             List<(int, double)> times = new();
             
+            for (int k = dataAmount; k >= 0; k--)
+            {
+                int maxPoints = (dataAmount - k) * steps + 1;
 
-            sw.Restart();
-            var data = _dataGetter.GetDataOld(key);
-            sw.Stop();
+                sw.Restart();
+                //var data = _dataGetter.GetDataOld(key, maxPoints);
+                sw.Stop();
 
-            times.Add((data.Count, sw.Elapsed.TotalMilliseconds));
+               // times.Add((data.Count, sw.Elapsed.TotalMilliseconds));
+            }
+
             
             dataPoints.Add(times);
         }
 
-        SaveTestResults(dataPoints, "DirectAPITest");
+        SaveTestResults(dataPoints, true);
     }
     
-    private string SaveTestResults(List<List<(int, double)>> data, string fileName)
+    public void OldDataTest2(int dataAmount, int attempts)
     {
-        string path = Path.Combine(Application.persistentDataPath, $"{fileName}.csv");
+        List<List<(int, double)>> dataPoints = new();
+        
+        string key = _dataDict.Keys.First();
+        string countUrl = $"https://boomluisteraareu-default-rtdb.europe-west1.firebasedatabase.app/feed/latest/count/{key}.json";
+        int storedDataAmount = _dataGetter.GetDataAmount(countUrl);
+        
+        int steps = storedDataAmount / attempts;
+
+        var sw = new Stopwatch();
+
+        for (int i = 0; i < attempts; i++)
+        {
+            List<(int, double)> times = new();
+            
+            for (int k = 0; k <= dataAmount; k++)
+            {
+                int maxPoints = Math.Max(1, k * 500);
+
+                sw.Restart();
+                var data = _dataGetter.GetDataOldString(key, maxPoints);
+                sw.Stop();
+
+                times.Add((maxPoints, sw.Elapsed.TotalMilliseconds));
+            }
+
+            
+            dataPoints.Add(times);
+        }
+
+        SaveTestResults(dataPoints, true);
+    }
+    
+    private List<List<(int, double)>> _resultsCol2, _resultsCol3;
+
+    private string SaveTestResults(List<List<(int, double)>> data, bool thirdColumn)
+    {
+        if (thirdColumn) _resultsCol3 = data; else _resultsCol2 = data;
+
+        string path = Path.Combine(Application.persistentDataPath, $"testResults.csv");
         var csv = new StringBuilder();
-        int maxRows = data.Max(d => d.Count);
+
+        int attempts = Math.Max(_resultsCol2?.Count ?? 0, _resultsCol3?.Count ?? 0);
+        int maxRows = new[] { _resultsCol2, _resultsCol3 }
+            .Where(r => r != null)
+            .SelectMany(r => r)
+            .Max(a => a.Count);
 
         var deviceLines = new List<string>
         {
@@ -138,16 +225,27 @@ public class DataManager : MonoBehaviour
             $"vRam,{SystemInfo.graphicsMemorySize}"
         };
 
-        string gap = ",,"; // empty columns between device info and data
+        string gap = ",,";
         int totalRows = Math.Max(maxRows, deviceLines.Count);
+
+        (int, double)? Get(List<List<(int, double)>> list, int a, int row) =>
+            list != null && a < list.Count && row < list[a].Count ? list[a][row] : ((int, double)?)null;
+
+        string Fmt(double v) => v.ToString(CultureInfo.InvariantCulture);
 
         for (int row = 0; row < totalRows; row++)
         {
             string left = row < deviceLines.Count ? deviceLines[row] : ",";
 
-            var cells = data.Select(d => row < d.Count
-                ? string.Format(CultureInfo.InvariantCulture, "{0},{1}", d[row].Item1, d[row].Item2)
-                : ",");
+            var cells = Enumerable.Range(0, attempts).Select(a =>
+            {
+                var c2 = Get(_resultsCol2, a, row);
+                var c3 = Get(_resultsCol3, a, row);
+                if (c2 == null && c3 == null) return ",,";
+
+                int count = (c2 ?? c3).Value.Item1;
+                return $"{count},{(c2.HasValue ? Fmt(c2.Value.Item2) : "")},{(c3.HasValue ? Fmt(c3.Value.Item2) : "")}";
+            });
 
             csv.AppendLine(left + gap + string.Join(",,", cells));
         }

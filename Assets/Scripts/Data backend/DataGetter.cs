@@ -52,27 +52,41 @@ public class DataGetter : MonoBehaviour
         return new List<DataPoint>(points);
     }
     
-    public List<DataPoint> GetDataOld(string id)
+    public string GetDataString(string id, int maxPoints)
     {
         List<DataPoint> points = new();
-
-        string url = $"http://nature4cloud.org:5002/nbiot_ap/TTCyber/${id}/ttcloud.txt";
         
-        try
-        {
+        //first get the keys
+        string countUrl = $"{latestUrl}/count/{id}.json";
+        int dataAmount = GetDataAmount(countUrl);
+        
+        
+        int newest = dataAmount - 1;
+        int oldest = Math.Max(0, dataAmount - maxPoints - 1);
+        
+        string url = $"{latestUrl}/data/{id}.json" +
+                     $"?orderBy=%22%24key%22&startAt=%22{oldest}%22&endAt=%22{newest}%22";
+       
             string json = HttpClient.GetStringAsync(url).Result;
-            points = ParseData(json);
-        }
-        catch (Exception e)
-        {
-            Debug.Log(e.Message);
-        }
-
-        return new List<DataPoint>(points);
-    }
+            return json;
     
 
-    private int GetDataAmount(string url)
+        //return new List<DataPoint>(points);
+    }
+    
+    public string GetDataOldString(string id, int maxPoints)
+    {
+        List<OldDataPoint> points = new();
+
+        string url = $"http://nature4cloud.org:5002/nbiot_ap/TTCyber/{id}/ttcloud.txt";
+        
+        
+            string json = HttpClient.GetStringAsync(url).Result;
+            return json;
+    }
+
+
+    public int GetDataAmount(string url)
     {
         string json = HttpClient.GetStringAsync(url).Result;
         if (json == "null") return 0;
@@ -119,6 +133,79 @@ public class DataGetter : MonoBehaviour
         };
     }
     
+    
+    
+    //old
+    private static List<OldDataPoint> ParseOldDataPoints(string rawText, int maxPoints, StaticVariables.DataType dataType)
+    {
+        if (string.IsNullOrWhiteSpace(rawText))
+            return new List<OldDataPoint>();
+
+        List<OldDataPoint> result = new List<OldDataPoint>(maxPoints);
+        int lineEnd = rawText.Length;
+        int count = 0;
+        
+        IgnoredTypes.TryGetValue(dataType, out var skip); // null if no filter for this type
+        while (lineEnd > 0 && count < maxPoints)
+        {
+            int newlineIndex = rawText.LastIndexOf('\n', lineEnd - 1);
+            int lineStart = newlineIndex + 1;
+            int length = lineEnd - lineStart;
+
+            lineEnd = newlineIndex;
+
+            if (length > 0 && rawText[lineStart + length - 1] == '\r')
+                length--;
+            
+            if (length > 0)
+            {
+                var line = rawText.AsSpan(lineStart, length);
+                var parts = line.ToString().Split(';');
+                int dataPointType = ParseInt(GetPart(parts, 2));
+
+                if (skip?.Contains(dataPointType) == true) continue;
+                
+                result.Add(new OldDataPoint
+                {
+                    date = GetPart(parts, 0),
+                    V2 = GetPart(parts, 1),
+                    V3 = ParseInt(GetPart(parts, 2)),
+                    V4 = GetPart(parts, 3),
+                    V5 = ParseDouble(GetPart(parts, 4)),
+                    V6 = ParseDouble(GetPart(parts, 5)),
+                    V7 = ParseDouble(GetPart(parts, 6)),
+                    V8 = ParseDouble(GetPart(parts, 7)),
+                    V9 = ParseDouble(GetPart(parts, 8)),
+                    V10 = ParseDouble(GetPart(parts, 9)),
+                    V11 = ParseDouble(GetPart(parts, 10)),
+                    V12 = ParseDouble(GetPart(parts, 11)),
+                    V13 = ParseDouble(GetPart(parts, 12)),
+                    V14 = ParseDouble(GetPart(parts, 13)),
+                    V15 = ParseDouble(GetPart(parts, 14)),
+                    V16 = ParseDouble(GetPart(parts, 15)),
+                    V17 = ParseDouble(GetPart(parts, 16)),
+                    V18 = ParseDouble(GetPart(parts, 17)),
+                    V19 = ParseDouble(GetPart(parts, 18)),
+                    V20 = ParseDouble(GetPart(parts, 19)),
+                    V21 = ParseDouble(GetPart(parts, 20)),
+                    V22 = ParseDouble(GetPart(parts, 21)),
+                    V23 = ParseDouble(GetPart(parts, 22)),
+                    V24 = ParseDouble(GetPart(parts, 23)),
+                });
+                count++;
+            }
+        }
+
+        result.Reverse(); // we collected newest-to-oldest, flip to chronological order
+        return result;
+    }
+    private static string GetPart(string[] parts, int index) => index < parts.Length ? parts[index].Trim() : "";
+
+    private static double ParseDouble(string value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var result) ? result : 0;
+
+    private static int ParseInt(string value) =>
+        int.TryParse(value, out var result) ? result : 0;
 }
 
 public class DataPoint
@@ -127,6 +214,39 @@ public class DataPoint
     public string sensorId { get; set; } = "";
     public int stringType { get; set; }
     public string timeStamp { get; set; } = "";
+}
+
+public class OldDataPoint
+{
+    public string date { get; set; } = "";
+    public string V2 { get; set; } = "";
+    public int V3 { get; set; }
+    public string V4 { get; set; } = "";
+    public double V5 { get; set; }
+    public double V6 { get; set; }
+    public double V7 { get; set; }
+    public double V8 { get; set; }
+    public double V9 { get; set; }
+    public double V10 { get; set; }
+    public double V11 { get; set; }
+    public double V12 { get; set; }
+    public double V13 { get; set; }
+    public double V14 { get; set; }
+    public double V15 { get; set; }
+    public double V16 { get; set; }
+    public double V17 { get; set; }
+    public double V18 { get; set; }
+    public double V19 { get; set; }
+    public double V20 { get; set; }
+    public double V21 { get; set; }
+    public double V22 { get; set; }
+    public double V23 { get; set; }
+    public double V24 { get; set; }
+    public string StartMeasuring { get; set; } = "";
+    public string BoomNr { get; set; } = "";
+    public string Soort { get; set; } = "";
+    public int Plantjaar { get; set; }
+    public string DataLink { get; set; } = "";
 }
 
 public class SapFlowDataPoint : DataPoint

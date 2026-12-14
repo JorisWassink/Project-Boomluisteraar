@@ -30,7 +30,6 @@ public class DataTestDisplay : MonoBehaviour
     [SerializeField] private Button leftTitleButton;
     [SerializeField] private Button rightTitleButton;
     [SerializeField] private Button goButton;
-    [SerializeField] private Button oldGoButton;
     [SerializeField] private Slider progressBar;
     
     private List<DataPoint> _dataList;
@@ -51,7 +50,6 @@ public class DataTestDisplay : MonoBehaviour
         rightTitleButton.onClick.AddListener(() => ChangeSensor(_currentSensorIndex + 1));
         
         goButton.onClick.AddListener(() => TestData());
-        oldGoButton.onClick.AddListener(() => OldTestData());
         OnScrollValueChanged(1);
     }
 
@@ -71,19 +69,10 @@ public class DataTestDisplay : MonoBehaviour
             return;
         }
 
-        DataManager.Instance.DataTest(dataAmount, attempts);
+        DataManager.Instance.OldDataTest2(dataAmount, attempts);
+        progressBar.value = .5f;
+        DataManager.Instance.DataTest2(dataAmount, attempts);
         progressBar.value = 1;
-    }
-    
-    private void OldTestData()
-    {
-        if (!TryParseLabel(attemptsLabel.text, out var attempts))
-        {
-            dataLabel.text = "Enter valid numbers";
-            return;
-        }
-
-        DataManager.Instance.OldDataTest(attempts);
     }
     
     private void OnScrollValueChanged(float value)
