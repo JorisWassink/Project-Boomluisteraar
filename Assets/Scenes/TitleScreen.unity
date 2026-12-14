@@ -206,6 +206,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 24103436692071990, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 475222604134971705, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1197276646293965668, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
     - target: {fileID: 3636918574275670817, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
       propertyPath: eventCommands.values.Array.data[0].m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -294,6 +306,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5445542895906735412, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_fontSize
+      value: 72
+      objectReference: {fileID: 0}
     - target: {fileID: 6035253146001171880, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
       propertyPath: commands.Array.size
       value: 1
@@ -304,14 +320,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
       propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720131983121534662, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}
+      propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8821288760930845018, guid: 41280a1df8f47f527a5fc43371c03c98, type: 3}

@@ -202,11 +202,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 185297713311787082}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.3, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 1, y: 0}
+  m_Pivot: {x: 1, y: 1}
 --- !u!222 &4430399514342343099
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -235,7 +235,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 74244c27d2e5aa26f985d11e8013cbcd, type: 3}
+  m_Texture: {fileID: 2800000, guid: 46d0ab16f29e558ccb7e3059484aab50, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -254,8 +254,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
-  m_AspectMode: 3
-  m_AspectRatio: 1
+  m_AspectMode: 1
+  m_AspectRatio: 0.5
 --- !u!1 &4100646287315219601
 GameObject:
   m_ObjectHideFlags: 0
@@ -465,7 +465,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3283983699464781273, guid: 14b051dfc8ddcce94b14c4f312546138, type: 3}
       propertyPath: m_fontSize
-      value: 37.3
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3283983699464781273, guid: 14b051dfc8ddcce94b14c4f312546138, type: 3}
       propertyPath: m_fontColor.b
@@ -621,6 +621,10 @@ PrefabInstance:
     - target: {fileID: 6484686660831376962, guid: 9f181f4ad47054b2eab21845cc96c611, type: 3}
       propertyPath: m_fontSizeMax
       value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6484686660831376962, guid: 9f181f4ad47054b2eab21845cc96c611, type: 3}
+      propertyPath: m_charWidthMaxAdj
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6484686660831376962, guid: 9f181f4ad47054b2eab21845cc96c611, type: 3}
       propertyPath: m_VerticalAlignment
