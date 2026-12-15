@@ -48,9 +48,9 @@ MonoBehaviour:
       treeName: Purple Beech
       characterName: Copper
       sprites:
-        defaultSprite: {fileID: 2800000, guid: 74244c27d2e5aa26f985d11e8013cbcd, type: 3}
-        happySprite: {fileID: 2800000, guid: 7f766bc6e5c9c94f996f684bdd1029da, type: 3}
-        grumpySprite: {fileID: 2800000, guid: 8ba7d2f4b7c91541abeffaf38fc2a684, type: 3}
+        defaultSprite: {fileID: 2800000, guid: 46d0ab16f29e558ccb7e3059484aab50, type: 3}
+        happySprite: {fileID: 2800000, guid: 61f1c3272de30b825843da430a87ce3f, type: 3}
+        grumpySprite: {fileID: 2800000, guid: d831bc4da792d93bf8671b79c3c27eef, type: 3}
       expRequirement: 0
       characterId: 91261114
   - eventType: 1
@@ -144,9 +144,9 @@ MonoBehaviour:
       treeName: Purple Beech
       characterName: Copper
       sprites:
-        defaultSprite: {fileID: 2800000, guid: 74244c27d2e5aa26f985d11e8013cbcd, type: 3}
-        happySprite: {fileID: 2800000, guid: 7f766bc6e5c9c94f996f684bdd1029da, type: 3}
-        grumpySprite: {fileID: 2800000, guid: 8ba7d2f4b7c91541abeffaf38fc2a684, type: 3}
+        defaultSprite: {fileID: 2800000, guid: 46d0ab16f29e558ccb7e3059484aab50, type: 3}
+        happySprite: {fileID: 2800000, guid: 61f1c3272de30b825843da430a87ce3f, type: 3}
+        grumpySprite: {fileID: 2800000, guid: d831bc4da792d93bf8671b79c3c27eef, type: 3}
       expRequirement: 0
       characterId: 91261114
   characterEntries:
@@ -197,9 +197,9 @@ MonoBehaviour:
       treeName: Purple Beech
       characterName: Copper
       sprites:
-        defaultSprite: {fileID: 2800000, guid: 74244c27d2e5aa26f985d11e8013cbcd, type: 3}
-        happySprite: {fileID: 2800000, guid: 7f766bc6e5c9c94f996f684bdd1029da, type: 3}
-        grumpySprite: {fileID: 2800000, guid: 8ba7d2f4b7c91541abeffaf38fc2a684, type: 3}
+        defaultSprite: {fileID: 2800000, guid: 46d0ab16f29e558ccb7e3059484aab50, type: 3}
+        happySprite: {fileID: 2800000, guid: 61f1c3272de30b825843da430a87ce3f, type: 3}
+        grumpySprite: {fileID: 2800000, guid: d831bc4da792d93bf8671b79c3c27eef, type: 3}
       expRequirement: 0
       characterId: 91261114
     expRequirement: 0

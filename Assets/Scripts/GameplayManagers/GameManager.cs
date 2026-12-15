@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     [HideInInspector] public GameplayManager gameplayManager;
     
     [HideInInspector] public ProgressionManager progressionManager;
+    [HideInInspector] public DataManager dataManager;
     [HideInInspector] public InputManager inputManager;
     [HideInInspector] public Camera currentCamera;
 
@@ -80,6 +81,7 @@ public class GameManager : MonoBehaviour
         progressionManager = gameObject.AddComponent<ProgressionManager>();
         treeSelectionManager = gameObject.AddComponent<TreeSelectionManager>();
         gameplayManager = gameObject.AddComponent<GameplayManager>();
+        dataManager  = gameObject.AddComponent<DataManager>();
         
         worldMapManagers.Add(treeSelectionManager);
         treeViewManagers.Add(gameplayManager);

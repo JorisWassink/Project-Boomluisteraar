@@ -35,7 +35,8 @@ public class DataGetter : MonoBehaviour
         string countUrl = $"{latestUrl}/count/{id}.json";
         int dataAmount = GetDataAmount(countUrl);
         
-        int newest = dataAmount + 1;
+        int newest = dataAmount;
+        maxPoints = Math.Max(maxPoints, 1);
         int oldest = Math.Max(0, dataAmount - maxPoints);
         
         string url = $"{latestUrl}/data/{id}.json" +
@@ -52,7 +53,9 @@ public class DataGetter : MonoBehaviour
 
         DateTime endTime = DateTime.Now;
         Debug.Log($"Data collection complete.\n" +
-                  $"Total time: {(endTime - startTime).TotalMilliseconds} ms");
+                  $"Total time: {(endTime - startTime).TotalMilliseconds} ms\n" +
+                  $"Count: {points.Count}\n" +
+                  $"Url: {url}");
         return new List<DataPoint>(points);
     }
     

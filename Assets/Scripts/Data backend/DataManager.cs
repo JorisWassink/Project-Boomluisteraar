@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class DataManager : MonoBehaviour
@@ -29,14 +30,7 @@ public class DataManager : MonoBehaviour
     /// <param name="index">Index of the specific datapoint you want.</param>
     public DataPoint GetDataPoint(StaticVariables.DataType dataType, string sensorId, int index)
     {
-        switch (dataType)
-        {
-            case  StaticVariables.DataType.CarbonSensor or StaticVariables.DataType.SoilSensor:
-                return TryGetTreeDataPoint(sensorId, index, dataType);
-            default:
-                Debug.LogError($"{dataType} is empty");
-                return new DataPoint();
-        }
+        return TryGetTreeDataPoint(sensorId, index, dataType);
     }
 
     /// <summary>
@@ -69,24 +63,16 @@ public class DataManager : MonoBehaviour
         }
         List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index, dataType);
         TrySaveDataPoints(sensorId, dataPoints);
+        Debug.Log(dataPoints.Count);
         return dataPoints[index];
     }
 
     private List<DataPoint> TryGetTreeDataPoints(string sensorId, int index, StaticVariables.DataType dataType)
     {
-        if (_dataDict.ContainsKey(sensorId))
-        {
-            List<DataPoint> dataPointList = _dataDict[sensorId];
-            if (index > dataPointList.Count)
-            {
-                for (int i = dataPointList.Count; i < index; i++)
-                {
-                    dataPointList[i] = dataPointList[i];
-                }
-                return dataPointList;
-            }
-        }
-        List<DataPoint> dataPoints = _dataGetter.GetData(sensorId, index, dataType);
+        if (_dataDict.TryGetValue(sensorId, out var cached) && cached.Count >= index)
+            return cached;
+
+        var dataPoints = _dataGetter.GetData(sensorId, index, dataType);
         TrySaveDataPoints(sensorId, dataPoints);
         return dataPoints;
     }
@@ -99,11 +85,7 @@ public class DataManager : MonoBehaviour
             List<DataPoint> dataPointList = _dataDict[treeID];
             if (dataPoints.Count > dataPointList.Count)
             {
-                int maxIndex = dataPointList.Count;
-                for (int index = maxIndex; index < dataPoints.Count; index++)
-                {
-                    dataPointList[index] = dataPoints[index];
-                }
+                dataPointList.AddRange(dataPoints.Skip(dataPointList.Count));
             }
             else
             {
