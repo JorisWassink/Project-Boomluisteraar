@@ -23,6 +23,13 @@ public class ProgressionManager : MonoBehaviour
     //Unity event functions
     private void Awake()
     {
+        List<string> allCollectibleIds = StaticVariables.GetAllCollectibleIds;
+
+        foreach (string collectibleId in allCollectibleIds)
+        {
+            collectibles.TryAdd(collectibleId, false);
+        }
+
         List<string> treeIds = StaticVariables.GetTreeIds;
         foreach (string id in treeIds)
         {
@@ -50,7 +57,7 @@ public class ProgressionManager : MonoBehaviour
         
         UpdatePoints(0);
     }
-
+    /*
     private void Start()
     {
         List<string> allCollectibleIds = StaticVariables.GetAllCollectibleIds;
@@ -59,6 +66,7 @@ public class ProgressionManager : MonoBehaviour
             collectibles.Add(collectibleId, false);
         }
     }
+    */
     
     //Public functions
     public void AddPoints(int points)
@@ -72,9 +80,21 @@ public class ProgressionManager : MonoBehaviour
         collectibles[collectibleID] = true;
     }
 
+    /*
     public bool CollectibleIsUnlocked(string collectibleID)
     {
         return collectibles[collectibleID];
+    }
+    */
+
+    public bool CollectibleIsUnlocked(string collectibleID)
+    {
+        if (collectibles.TryGetValue(collectibleID, out bool isUnlocked))
+        {
+            return isUnlocked;
+        }
+
+        return false;
     }
 
     public bool treeIsUnlocked(string treeID)

@@ -1,5 +1,16 @@
 {
   "dependencies": {
+    "com.treeclimb.runtime": {
+      "version": "file:../LocalPackages/com.treeclimb.runtime-1.0.1.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "17.3.0",
+        "com.unity.inputsystem": "1.20.0",
+        "com.unity.ugui": "2.0.0",
+        "com.unity.2d.sprite": "1.0.0"
+      }
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,

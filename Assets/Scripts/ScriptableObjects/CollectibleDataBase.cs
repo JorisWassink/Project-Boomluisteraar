@@ -60,7 +60,7 @@ public class CollectibleDataBase : ScriptableObject
     public List<CollectibleListEntry> treeCollectibles = new();
     public List<CollectibleEntry> defaultCollectibles = new();
     
-    private List<CollectibleEntry> allCollectibles = new();
+    //private List<CollectibleEntry> allCollectibles = new();
     
     public List<string> GetCollectibleIdsByTree(string treeId)
     {
@@ -68,12 +68,35 @@ public class CollectibleDataBase : ScriptableObject
             if (e.treeId == treeId) return e.collectibles.ConvertAll(t => t.Id);
         return new List<string>();
     }
-    
+
+    /*
     public List<string> GetAllCollectibleIds()
     {
         return allCollectibles.ConvertAll(t => t.Id);
     }
-    
+    */
+
+    public List<string> GetAllCollectibleIds()
+    {
+        List<string> ids = new();
+
+        foreach (var collectible in defaultCollectibles)
+        {
+            ids.Add(collectible.Id);
+        }
+
+
+        foreach (var list in treeCollectibles)
+        {
+            foreach (var collectible in list.collectibles)
+            {
+                ids.Add(collectible.Id);
+            }
+        }
+
+        return ids;
+    }
+
     public List<string> GetDefaultCollectibleIds()
     {
         return defaultCollectibles.ConvertAll(t => t.Id);
@@ -98,8 +121,8 @@ public class CollectibleDataBase : ScriptableObject
     {
         return unlocked ? GetCollectibleEntry(collectibleId).sprite : GetCollectibleEntry(collectibleId).spriteSilhouette;
     }
-    
 
+    /*
     public CollectibleEntry GetCollectibleEntry(string id)
     {
         foreach (var t in allCollectibles)
@@ -107,7 +130,33 @@ public class CollectibleDataBase : ScriptableObject
         
         return null;
     }
-    
+    */
+
+    public CollectibleEntry GetCollectibleEntry(string id)
+    {
+        foreach (var collectible in defaultCollectibles)
+        {
+            if (collectible.Id == id)
+            {
+                return collectible;
+            }
+        }
+
+
+        foreach (var list in treeCollectibles)
+        {
+            foreach (var collectible in list.collectibles)
+            {
+                if (collectible.Id == id)
+                {
+                    return collectible;
+                }
+            }
+        }
+
+        return null;
+    }
+
 #if UNITY_EDITOR
     [ContextMenu("Sync With Tree Database")]
     void SyncWithTrees()
@@ -149,11 +198,12 @@ public class CollectibleDataBase : ScriptableObject
         }
         
         SyncWithTrees();
-
+        /*
         allCollectibles.Clear();
         allCollectibles.AddRange(defaultCollectibles);
         foreach (var list in treeCollectibles)
             allCollectibles.AddRange(list.collectibles);
+        */
         
     }
 #endif

@@ -18,12 +18,20 @@ public class GameManager : MonoBehaviour
     private List<ManagerParent> treeViewManagers = new();
     
     private PlayerInput inputComponent;
-    
+
+    private TreeClimb.TreeClimbSession activeClimbSession;
+
+    private readonly HashSet<Guid> claimedClimbRewards = new();
+
+    private BoomluisteraarCollectibleProvider collectibleProvider;
+
+    private string activeClimbTreeId;
+
     private Dictionary<Scene, string> sceneNames = new()
     {
         [Scene.TreeView] = "GameplayScene",
         [Scene.WorldMap] = "WorldMap",
-        [Scene.JumpUpMiniGame] = "JUMPUP",
+        [Scene.JumpUpMiniGame] = "Packages/com.treeclimb.runtime/Runtime/Scenes/TreeClimb.unity",
     };
 
 
@@ -89,7 +97,8 @@ public class GameManager : MonoBehaviour
         
         SetManagersEnabled(treeViewManagers, false);
     }
-    
+
+    /*
     private void LoadScene(Scene scene, List<ManagerParent> managers)
     {
         SetManagersEnabled(worldMapManagers, false);
@@ -98,7 +107,163 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(sceneNames[scene]);
         SetManagersEnabled(managers, true);
     }
-    
+    */
+
+    private void LoadScene(Scene scene, List<ManagerParent> managers)
+    {
+        string scenePath = sceneNames[scene];
+
+        int buildIndex = -1;
+
+
+        if (scene == Scene.JumpUpMiniGame)
+        {
+            buildIndex = SceneUtility.GetBuildIndexByScenePath(scenePath);
+
+            if (buildIndex < 0)
+            {
+                Debug.LogError("TreeClimb scene could not be resolved.");
+
+                return;
+            }
+
+            PrepareTreeClimb();
+        }
+
+
+        SetManagersEnabled(worldMapManagers, false);
+        SetManagersEnabled(treeViewManagers, false);
+
+
+        if (scene == Scene.JumpUpMiniGame)
+        {
+            SceneManager.LoadScene(buildIndex);
+        }
+        else
+        {
+            SceneManager.LoadScene(scenePath);
+        }
+
+
+        SetManagersEnabled(managers, true);
+    }
+
+    private void PrepareTreeClimb()
+    {
+        TreeClimb.TreeClimbSession.SessionReady -= OnTreeClimbReady;
+        TreeClimb.TreeClimbSession.SessionReady += OnTreeClimbReady;
+
+
+        if (collectibleProvider == null)
+        {
+            collectibleProvider =
+                new BoomluisteraarCollectibleProvider(progressionManager);
+        }
+
+
+        activeClimbTreeId = StaticVariables.SelectedTreeId;
+
+
+        var request = new TreeClimb.TreeClimbLaunchRequest
+        {
+            ExternalProgression = true,
+
+            LockPortraitOrientation = true,
+
+            TreeId = activeClimbTreeId,
+
+            Collectibles = collectibleProvider,
+
+            PreviousScores = collectibleProvider.GetScores(activeClimbTreeId)
+        };
+
+
+        TreeClimb.TreeClimbSession.PrepareLaunch(request);
+
+
+        Debug.Log($"Launching TreeClimb for tree: {activeClimbTreeId}");
+
+        Debug.Log($"Available collectibles: " +
+            $"{collectibleProvider.GetPool(activeClimbTreeId).Items.Count}");
+    }
+
+    private void OnTreeClimbReady(TreeClimb.TreeClimbSession session)
+    {
+        TreeClimb.TreeClimbSession.SessionReady -= OnTreeClimbReady;
+
+
+        activeClimbSession = session;
+
+        claimedClimbRewards.Clear();
+
+
+        activeClimbSession.ExitRequested += OnTreeClimbExit;
+
+        activeClimbSession.RunFinished += OnTreeClimbRunFinished;
+
+
+        Debug.Log("TreeClimb session connected to host.");
+    }
+
+    private void OnTreeClimbRunFinished(TreeClimb.PlatformerRunResult result)
+    {
+        if (result.IsPractice)
+        {
+            return;
+        }
+
+
+        if (!claimedClimbRewards.Add(result.RunInstanceId))
+        {
+            return;
+        }
+
+
+        collectibleProvider?.RecordScore(
+            activeClimbTreeId,
+            result.FinalScore);
+
+
+        if (!string.IsNullOrWhiteSpace(result.CollectibleReward))
+        {
+            string collectibleId = result.CollectibleReward;
+
+            if (!progressionManager.CollectibleIsUnlocked(collectibleId))
+            {
+                progressionManager.UnlockCollectible(collectibleId);
+
+                Debug.Log($"Collectible unlocked: " +
+                    $"{StaticVariables.GetCollectibleName(collectibleId)}");
+            }
+        }
+
+
+        progressionManager.AddPoints(result.XpReward);
+
+
+        Debug.Log($"TreeClimb final score: {result.FinalScore}");
+
+        Debug.Log($"TreeClimb XP awarded: {result.XpReward}");
+
+        Debug.Log($"Total player XP: {progressionManager.playerExperience}");
+    }
+
+    private void OnTreeClimbExit()
+    {
+        if (activeClimbSession != null)
+        {
+            activeClimbSession.ExitRequested -= OnTreeClimbExit;
+
+            activeClimbSession.RunFinished -= OnTreeClimbRunFinished;
+
+
+            activeClimbSession = null;
+        }
+
+
+        SwitchScene(Scene.TreeView);
+    }
+
     //Helpers
     private void SetManagersEnabled(List<ManagerParent> managers, bool enabled)
     {
